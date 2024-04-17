@@ -25,7 +25,7 @@ class RecipeController extends AbstractController
         $page = $request->query->getInt('page', 1);
         $limit = 2;
         $recipes = $recipeRepository->paginateRecipe($page, $limit);
-        $maxPage = ceil($recipes->count() / 2 );
+        $maxPage = ceil($recipes->getTotalItemCount() / $limit );
 
         return $this->render('admin/recipe/index.html.twig', [
             'recipes' => $recipes,
