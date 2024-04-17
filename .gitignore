@@ -25,6 +25,9 @@
 ###> symfony/asset-mapper ###
 /public/assets/
 /assets/vendor/
+/cert.pem
+/key.pem
+
 /assets/node_modules/
 /assets/bower_components/
 ###< symfony/asset-mapper ###
