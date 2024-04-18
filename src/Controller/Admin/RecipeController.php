@@ -3,10 +3,13 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Recipe;
+use App\Entity\User;
 use App\Form\RecipeType;
 use App\Repository\RecipeRepository;
+use App\Security\Voter\RecipeVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,14 +19,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
 #[Route('/admin/recipes', name: 'admin.recipe.')]
-#[IsGranted('ROLE_ADMIN')]
 class RecipeController extends AbstractController
 {
+    public function __construct(private readonly Security $security)
+    {
+    }
+
     #[Route('/', name: 'index' )]
-    public function index( RecipeRepository $recipeRepository, Request $request ): Response
+    public function index( RecipeRepository $recipeRepository, Request $request, Security $security ): Response
     {
         $page = $request->query->getInt('page', 1);
-        $recipes = $recipeRepository->paginateRecipe($page);
+        $userId = $security->getUser()->getId();
+        $canListAll = $security->isGranted(RecipeVoter::LIST_All);
+        $recipes = $recipeRepository->paginateRecipe($page, $canListAll ? null : $userId);
         return $this->render('admin/recipe/index.html.twig', [
             'recipes' => $recipes
         ]);
@@ -46,12 +54,18 @@ class RecipeController extends AbstractController
     }*/
 
     #[Route('/create', name: 'create')]
-    public  function create( Request $request, EntityManagerInterface $em): Response
+    #[IsGranted(RecipeVoter::CREATE)]
+    public  function create( Request $request, EntityManagerInterface $em ): Response
     {
         $recipe = new Recipe();
         $form = $this->createForm(RecipeType::class, $recipe);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            $user = $this->security->getUser();
+            if ($user instanceof User) {
+                $recipe->setUser($user);
+            }
+
             $em->persist($recipe);
             $em->flush();
             $this->addFlash('success', 'Recipe has be created');
@@ -65,6 +79,7 @@ class RecipeController extends AbstractController
     }
 
     #[Route('/{id}', name: 'edit', requirements: ['id' => Requirement::DIGITS] , methods: ['POST', 'GET'])]
+    #[IsGranted(RecipeVoter::EDIT, subject: 'recipe')]
     public function edit( Recipe $recipe, Request $request, EntityManagerInterface $em, UploaderHelper $helper ): Response
     {
         //dd($helper->asset($recipe, 'thumbnailFile'));
