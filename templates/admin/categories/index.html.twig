@@ -11,6 +11,7 @@
             <thead>
                 <tr>
                     <th>Name</th>
+                    <th>Recipes</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -19,6 +20,7 @@
                 {% for category in categories %}
                     <tr>
                         <td>{{ category.name }}</td>
+                        <td>{{ category.count }}</td>
                         <td>
                             <div class="d-flex gap-2">
                                 <a href="{{ path('admin.categories.edit', {'id': category.id }) }}" class="btn btn-primary">Edit</a>
