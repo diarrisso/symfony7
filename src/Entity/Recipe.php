@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
@@ -20,23 +21,25 @@ class Recipe
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['recipes.index'])]
     private ?int $id = null;
     #[BanWord()]
     #[Assert\Length(min: 5)]
     #[ORM\Column(length: 255)]
+    #[Groups(['recipes.index', 'recipes.create'])]
     private ?string $title = null;
 
     #[Assert\Length(min: 5)]
     #[Assert\Regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'not slug valid')]
     #[ORM\Column(length: 255)]
+    #[Groups(['recipes.index', 'recipes.create'])]
     private ?string $slug = null;
     #[Assert\Length(min: 5)]
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['recipes.show', 'recipes.index', 'recipes.create'])]
     private ?string $content = null;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
     /**
@@ -45,9 +48,11 @@ class Recipe
     #[Assert\LessThan(value: 1440)]
     #[Assert\Positive()]
     #[ORM\Column(nullable: true)]
+    #[Groups(['recipes.index', 'recipes.create'])]
     private ?int $duration = null;
 
     #[ORM\ManyToOne(cascade: ['persist'], inversedBy: 'recipes')]
+    #[Groups(['recipes.show'])]
     private ?Categories $category = null;
 
     #[ORM\Column(length: 255, nullable: true)]

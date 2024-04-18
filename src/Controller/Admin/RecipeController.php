@@ -23,14 +23,9 @@ class RecipeController extends AbstractController
     public function index( RecipeRepository $recipeRepository, Request $request ): Response
     {
         $page = $request->query->getInt('page', 1);
-        $limit = 2;
-        $recipes = $recipeRepository->paginateRecipe($page, $limit);
-        $maxPage = ceil($recipes->getTotalItemCount() / $limit );
-
+        $recipes = $recipeRepository->paginateRecipe($page);
         return $this->render('admin/recipe/index.html.twig', [
-            'recipes' => $recipes,
-            'maxPage' => $maxPage,
-            'page' => $page
+            'recipes' => $recipes
         ]);
     }
    /* #[Route('/recipe/{slug}-{id}', name: 'recipe.show', requirements: ['slug' => '[a-z0-9-]+', 'id' => '\d+'] )]

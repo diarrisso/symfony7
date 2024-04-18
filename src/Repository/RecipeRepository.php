@@ -6,6 +6,8 @@ use App\Entity\Recipe;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Knp\Component\Pager\Pagination\PaginationInterface;
+use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -18,9 +20,12 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class RecipeRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    private PaginatorInterface $paginator;
+
+    public function __construct(ManagerRegistry $registry, PaginatorInterface $paginator)
     {
         parent::__construct($registry, Recipe::class);
+        $this->paginator = $paginator;
     }
 
     //    /**
@@ -48,7 +53,7 @@ class RecipeRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    public function paginateRecipe( int $page, int $limit): Paginator
+/*    public function paginateRecipe( int $page, int $limit): Paginator
     {
         return new Paginator($this->createQueryBuilder('r')
             ->setFirstResult(($page -1) * $limit)
@@ -56,6 +61,19 @@ class RecipeRepository extends ServiceEntityRepository
             ->getQuery()
             ->setHint(Paginator::HINT_ENABLE_DISTINCT, false),
         false
+        );
+    }*/
+
+    public function paginateRecipe( int $page): PaginationInterface
+    {
+        return $this->paginator->paginate(
+            $this->createQueryBuilder('r'),
+            $page,
+            20,
+            [
+                'distinct ' => true,
+                'sortFieldAllowList' => ['r.id', 'r.title']
+            ]
         );
     }
 
