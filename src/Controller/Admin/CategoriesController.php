@@ -4,7 +4,7 @@ namespace App\Controller\Admin;
 
 use AllowDynamicProperties;
 use App\Entity\Categories;
-use App\Form\CategorieType;
+use App\Form\CategoryType;
 use App\Repository\CategoriesRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -40,7 +40,10 @@ class CategoriesController extends AbstractController
     public function create( Request $request): \Symfony\Component\HttpFoundation\RedirectResponse|Response
     {
         $categories = new  Categories();
-        $form = $this->createForm(CategorieType::class, $categories);
+        /**
+         *
+         */
+        $form = $this->createForm(CategoryType::class, $categories);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
 
@@ -59,7 +62,7 @@ class CategoriesController extends AbstractController
     #[Route('/{id}', name: 'edit')]
     public function edit(Categories $categories, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse|Response
     {
-        $form = $this->createForm(CategorieType::class,$categories );
+        $form = $this->createForm(CategoryType::class,$categories );
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->flush();

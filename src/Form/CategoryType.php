@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Sequentially;
 
-class CategorieType extends AbstractType
+class CategoryType extends AbstractType
 {
     public function __construct(private readonly FormListenerFactory $formListenerFactory)
     {
