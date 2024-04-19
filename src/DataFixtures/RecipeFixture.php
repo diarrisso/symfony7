@@ -3,6 +3,8 @@
 namespace App\DataFixtures;
 
 use App\Entity\Categories;
+use App\Entity\Ingredient;
+use App\Entity\Quantity;
 use App\Entity\Recipe;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -22,6 +24,37 @@ class RecipeFixture extends Fixture implements DependentFixtureInterface
     {
         $faker =  Factory::create('de_DE');
         $faker->addProvider(new Restaurant($faker));
+
+
+        $ingredients = array_map( fn(string $name) => (new Ingredient())
+              ->setName($name)
+              ->setSlug(strtolower($this->slugger->slug($name))), [
+            'Potato',
+            'Tomato',
+            'Onion',
+            'Garlic',
+            'Carrot',
+            'Pepper',
+            'Cucumber',
+            'Lettuce',
+            'Mushroom',
+            'Spinach'
+
+        ]);
+
+
+        $units = [
+            'kg',
+            'ml' ,
+            'kg',
+            'L',
+            'cl',
+            'dl',
+            'g'
+        ];
+        foreach ($ingredients as $ingredient) {
+            $manager->persist($ingredient);
+        }
 
         $categories = ['Roast Dinner', 'Shepherd', 'Cream Tea ', 'Ried Chicken' ];
 
@@ -49,6 +82,16 @@ class RecipeFixture extends Fixture implements DependentFixtureInterface
                 ->setCategory($this->getReference($faker->randomElement($categories)))
                 ->setDuration($faker->numberBetween(2, 60))
                 ->setUser($this->getReference('USER' . $faker->numberBetween(1,10 )));
+
+            foreach ($faker->randomElements($ingredients, $faker->numberBetween(2,5)) as $ingredient) {
+
+                $recipe->addQuantity((new Quantity())
+                   ->setQuantity($faker->numberBetween(1,250))
+                    ->setUnit($faker->randomElement($units))
+                    ->setIngredient($ingredient)
+                );
+
+            }
             $manager->persist($recipe);
 
         }
